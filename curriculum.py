@@ -22,10 +22,12 @@ def _disp(u):
 
 def load(bank_path):
     """Return tree: {grade: [(unit_name, [(lesson_name, {"qs":[...], "gen":key|None})])]}  (order stable)."""
+    import glob
     raw = []
-    if os.path.exists(bank_path):
-        with open(bank_path, encoding="utf-8") as f:
-            raw = json.load(f)
+    for p in [bank_path] + sorted(glob.glob(os.path.join(os.path.dirname(bank_path), "bank_*.json"))):
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                raw += json.load(f)
     tree = {g: {} for g, _ in GRADES}
     for it in raw:
         g = it.get("grade")
